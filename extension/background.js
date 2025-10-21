@@ -1,5 +1,5 @@
 // background.js
-const API_URL = "https://your-backend.example.com/api/predict";
+const API_URL = "http://localhost:5000/api/check_url";
 const API_KEY = "REPLACE_WITH_SAME_KEY_AS_SERVER"; // WARNING: visible in extension; prefer user-provided
 
 // Keep small cache in extension to reduce network calls
@@ -47,7 +47,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
         // optionally show notification
         chrome.notifications.create({
           type: "basic",
-          iconUrl: "icons/icon48.png",
+          iconUrl: "icon48.png",
           title: "Potential Phishing detected",
           message: `This site might be unsafe: ${tab.title || url}`
         });
@@ -81,5 +81,20 @@ function injectWarning(tabId, data) {
       div.appendChild(btn);
       document.body.prepend(div);
     })();`;
-  chrome.scripting.executeScript({ target: { tabId }, func: new Function(code) });
+    chrome.scripting.executeScript({
+      target: { tabId },
+      function: () => {
+          if (document.getElementById('phishcheck-warning')) return;
+          const div = document.createElement('div');
+          div.id = 'phishcheck-warning';
+          div.style = 'position:fixed;left:0;top:0;width:100%;background:#ffdddd;color:#900;padding:12px;text-align:center;font-size:16px;z-index:999999;';
+          div.innerText = 'Warning: This page is flagged as potentially phishing. Proceed with caution.';
+          const btn = document.createElement('button');
+          btn.textContent = 'Dismiss';
+          btn.style = 'margin-left:16px;padding:6px;';
+          btn.onclick = () => div.remove();
+          div.appendChild(btn);
+          document.body.prepend(div);
+      }
+  });  
 }
