@@ -230,11 +230,7 @@ This project is developed for educational and research purposes.
 
 Predictions are based on extracted features and a trained machine learning model. The application should not be considered a complete security solution. Avoid submitting sensitive or private URLs.
 
-## Author
-
-**YOUR NAME**
-
-GitHub: https://github.com/YOUR_USERNAME
+GitHub: https://github.com/poonampujitha
 
 ---
 
