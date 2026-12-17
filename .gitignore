@@ -1,23 +1,22 @@
-# Python cache and bytecode
+# Python
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
+*.log
 
 # Virtual environments
 venv/
-.env/
+.venv/
+**/venv/
+**/.venv/
 
-# Model files
-pickle/
-*.pkl
+# Environment variables and secrets
+.env
+.env.*
 
-# Dataset (optional - comment if you want dataset in repo)
-phishing.csv
-
-# OS/system files
-.DS_Store
-Thumbs.db
-
-# IDE/editor settings
+# IDE files
 .vscode/
 .idea/
+
+# OS files
+.DS_Store
+Thumbs.db

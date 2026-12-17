@@ -1,92 +1,253 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="This website is develop for identify the safety of url.">
-    <meta name="keywords" content="phishing url,phishing,cyber security,machine learning,classifier,python">
-    <meta name="author" content="VAIBHAV BICHAVE">
 
-    <!-- BootStrap -->
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css"
-        integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
-        
-    <link href="static/styles.css" rel="stylesheet">
-    <title>URL detection</title>
-    
+    <meta name="description"
+          content="AI-powered phishing website detection using machine learning.">
+
+    <title>PhishGuard AI | URL Security Scanner</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
-        <div class="container">
-          <h1>PHISHING WEB SITES DETECTION</h1>      
-          <p>The Internet has become an indispensable part of our life, However, It also has provided opportunities to anonymously perform malicious activities like Phishing. Phishers try to deceive their victims by social engineering or creating mockup websites to steal information such as account ID, username, password from individuals and organizations. Although many methods have been proposed to detect phishing websites, Phishers have evolved their methods to escape from these detection methods. One of the most successful methods for detecting these malicious activities is Machine Learning. This is because most Phishing attacks have some common characteristics which can be identified by machine learning methods.</p>
-        </div></br></br></br>
+    <canvas id="matrix"></canvas>
 
-    
-<div class=" container">
-    <div class="row">
-        <div class="form col-md" id="form1">
-            <h1>PHISHING WEB SITES DETECTION FROM URL</h1>
-    
-            <br>
-            <form action="/" method ="post">
-                <input type="text" class="form__input" name ='url' id="url" placeholder="Enter URL" required="" />
-                <label for="url" class="form__label">URL</label>
-                <button class="button" role="button" >Check here</button>
-            </form>
-           
+    <div class="page-wrapper">
+
+        <!-- NAVBAR -->
+        <nav class="navbar">
+            <div class="brand">
+                <span class="brand-icon">⬡</span>
+                <span>PHISHGUARD<span class="brand-ai"> AI</span></span>
+            </div>
+
+            <div class="nav-status">
+                <span class="status-dot"></span>
+                ML DETECTION SYSTEM
+            </div>
+        </nav>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-container">
+
+            <section class="hero">
+
+                <div class="hero-tag">
+                    <span>✦</span> AI-POWERED CYBERSECURITY
+                </div>
+
+                <h1>
+                    Detect threats.<br>
+                    <span>Browse safely.</span>
+                </h1>
+
+                <p class="hero-description">
+                    Analyze website URLs using machine learning to identify
+                    potentially malicious and phishing websites before you visit them.
+                </p>
+
+            </section>
+
+
+            <!-- SCANNER CARD -->
+            <section class="scanner-card">
+
+                <div class="scanner-header">
+                    <div class="scanner-icon">⌕</div>
+
+                    <div>
+                        <h2>URL Security Scanner</h2>
+                        <p>Enter a website address to analyze its security.</p>
+                    </div>
+                </div>
+
+
+                <form action="/" method="POST" id="urlForm">
+
+                    <label for="url">WEBSITE URL</label>
+
+                    <div class="input-wrapper">
+                        <span class="input-icon">↗</span>
+
+                        <input
+                            type="text"
+                            name="url"
+                            id="url"
+                            placeholder="https://example.com"
+                            value="{{ url or '' }}"
+                            autocomplete="off"
+                            spellcheck="false"
+                            required
+                        >
+
+                        <button type="submit" class="scan-button" id="scanButton">
+                            <span>Scan URL</span>
+                            <span>→</span>
+                        </button>
+                    </div>
+
+                    <p class="input-hint">
+                        Supports HTTP and HTTPS website addresses.
+                    </p>
+
+                </form>
+
+
+                <!-- INVALID URL / ERROR -->
+                {% if error %}
+
+                <div class="result-card error-result">
+                    <div class="result-icon">!</div>
+
+                    <div class="result-content">
+                        <h3>Invalid URL / Scan Error</h3>
+                        <p>{{ error }}</p>
+                    </div>
+                </div>
+
+                {% endif %}
+
+
+                <!-- SCAN RESULT -->
+                {% if prediction is defined and prediction is not none %}
+
+                    {% if prediction == 1 %}
+
+                    <div class="result-card safe-result">
+
+                        <div class="result-icon">✓</div>
+
+                        <div class="result-content">
+                            <span class="result-label">SCAN RESULT</span>
+                            <h3>Website appears safe</h3>
+                            <p>
+                                Model confidence:
+                                {{ "%.2f"|format(safe_probability * 100) }}%
+                            </p>
+                        </div>
+
+                    </div>
+
+                    {% else %}
+
+                    <div class="result-card danger-result">
+
+                        <div class="result-icon">!</div>
+
+                        <div class="result-content">
+                            <span class="result-label">SCAN RESULT</span>
+                            <h3>Potential phishing website</h3>
+                            <p>
+                                Phishing probability:
+                                {{ "%.2f"|format(phishing_probability * 100) }}%
+                            </p>
+                        </div>
+
+                    </div>
+
+                    {% endif %}
+
+
+                    <div class="analyzed-url">
+                        <span>ANALYZED URL</span>
+                        <p>{{ url }}</p>
+                    </div>
+
+
+                    {% if prediction == 1 %}
+
+                    <a class="continue-button"
+                       href="{{ url }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Continue to website ↗
+                    </a>
+
+                    {% else %}
+
+                    <p class="warning-note">
+                        ⚠ Avoid visiting this website or entering personal information.
+                    </p>
+
+                    {% endif %}
+
+                {% endif %}
+
+            </section>
+
+
+            <!-- FEATURES -->
+            <section class="features">
+
+                <div class="feature-item">
+                    <span>◈</span>
+                    <h3>Machine Learning</h3>
+                    <p>Gradient Boosting classification.</p>
+                </div>
+
+                <div class="feature-item">
+                    <span>⌕</span>
+                    <h3>URL Analysis</h3>
+                    <p>30 website-related security features.</p>
+                </div>
+
+                <div class="feature-item">
+                    <span>⛨</span>
+                    <h3>Threat Detection</h3>
+                    <p>Identify potentially suspicious websites.</p>
+                </div>
+
+            </section>
+
+
+            <!-- REPORT SECTION -->
+            <section class="report-section">
+                <p>Found a suspicious website?</p>
+
+                <a href="https://hyderabadpolice.gov.in/cyber_crimes_hyderabad_police_station.html"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Report a cybercrime ↗
+                </a>
+            </section>
+
+        </main>
+
+
+        <footer>
+            <p>PHISHGUARD AI · Machine Learning Based Phishing Detection</p>
+            <p>Stay alert. Think before you click.</p>
+        </footer>
+
     </div>
-    
-    <div class="col-md" id="form2">
-        
-        <br>
-        <h6 class = "right "><a href= {{ url }} target="_blank">{{ url }}</a></h6>
-           
-        <br>
-        <h3 id="prediction"></h3>
-        <button class="button2" id="button2" role="button" onclick="window.open('{{url}}')" target="_blank" >Still want to Continue</button>
-        <button class="button1" id="button1" role="button"  onclick="window.open('{{url}}')" target="_blank">Continue</button>
-    </div> 
-</div>
-<br>
-</div>
 
-    <!-- JavaScript -->
-    <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
-        integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
-        crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.0/dist/umd/popper.min.js"
-        integrity="sha384-Q6E9RHvbIyZFJoft+2mJbHaEWldlvI9IOYy5n3zV9zzTtmI3UksdQRVvoxMfooAo"
-        crossorigin="anonymous"></script>
-    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/js/bootstrap.min.js"
-        integrity="sha384-OgVRvuATP1z7JjHLkuOU7Xw704+h835Lr+6QL9UvYjZE3Ipu6Tp75j7Bh/kR0JKI"
-        crossorigin="anonymous"></script>
 
-    
+    <script src="{{ url_for('static', filename='matrix.js') }}"></script>
+
     <script>
-        
-            let x = '{{xx}}';
-            let num = x*100;
-            if (0<=x && x<0.50){
-                num = 100-num;
+        const form = document.getElementById("urlForm");
+        const button = document.getElementById("scanButton");
+
+        form.addEventListener("submit", function () {
+            if (form.checkValidity()) {
+                button.disabled = true;
+                button.innerHTML = "<span>Scanning...</span> <span>⌕</span>";
             }
-            let txtx = num.toString();
-            if(x<=1 && x>=0.50){
-                var label = "Website is "+txtx +"% safe to use...";
-                document.getElementById("prediction").innerHTML = label;
-                document.getElementById("button1").style.display="block";
-            }
-            else if (0<=x && x<0.50){
-                var label = "Website is "+txtx +"% unsafe to use..."
-                document.getElementById("prediction").innerHTML = label ;
-                document.getElementById("button2").style.display="block";
-            }
-        
+        });
     </script>
-    
+
 </body>
-
 </html>
-
